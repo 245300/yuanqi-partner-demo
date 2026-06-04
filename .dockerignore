@@ -1,0 +1,28 @@
+# ============================================================
+# .dockerignore — 构建上下文排除
+# ============================================================
+
+.git
+.gitignore
+.github
+
+# Python / 后端（前端容器不需要）
+backend/
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log
+
+# 环境
+.env
+.env.local
+
+# 文档 & 脚本
+*.cmd
+*.md

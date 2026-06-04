@@ -1,0 +1,70 @@
+# ============================================================
+# docker-compose.yml — 元气搭档一键部署
+# ============================================================
+# 启动:   docker compose up -d
+# 停止:   docker compose down
+# 查看:   docker compose logs -f
+# 访问:   http://localhost:4175
+# ============================================================
+#
+# 三种服务:
+#   mongodb   — MongoDB 7 数据库 (端口 27017)
+#   backend   — Flask API 服务器 (端口 5000, 内部)
+#   frontend  — Nginx 静态文件服务 (端口 4175)
+# ============================================================
+
+name: yuanqi-partner
+
+services:
+  # ---------- MongoDB 数据库 ----------
+  mongodb:
+    image: mongo:7
+    container_name: yuanqi-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS:-yuanqi_secret}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet -u $${MONGO_INITDB_ROOT_USERNAME} -p $${MONGO_INITDB_ROOT_PASSWORD}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------- Flask 后端 API ----------
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: yuanqi-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - YUANQI_MONGO_URI=mongodb://mongodb:27017
+      - YUANQI_MONGO_DB=yuanqi_partner
+      - YUANQI_MONGO_USER=${MONGO_USER:-admin}
+      - YUANQI_MONGO_PASS=${MONGO_PASS:-yuanqi_secret}
+      - YUANQI_PORT=5000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  # ---------- Nginx 前端 ----------
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: yuanqi-frontend
+    restart: unless-stopped
+    ports:
+      - "4175:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+    driver: local

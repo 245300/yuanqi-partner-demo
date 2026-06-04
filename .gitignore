@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.venv/
+venv/
+
+# MongoDB
+backend/__pycache__/
+
+# Uploads
+uploads/
+!uploads/.gitkeep
+
+# Test
+.pytest_cache/
+backend/tests/__pycache__/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Git
+*.orig
